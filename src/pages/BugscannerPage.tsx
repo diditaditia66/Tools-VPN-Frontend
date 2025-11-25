@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { API_BASE } from "../config";
+import { CopyButton } from "../components/CopyButton";
 
 type BugscannerResponse = {
   server: string;
@@ -9,11 +10,24 @@ type BugscannerResponse = {
 };
 
 export function BugscannerPage() {
-  // Sekarang menyimpan banyak domain (multi-line)
-  const [domainsText, setDomainsText] = useState("xray.diditserver.my.id");
+  // menyimpan banyak domain (multi-line)
+  const [domainsText, setDomainsText] = useState("");
   const [data, setData] = useState<BugscannerResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // saat pertama kali buka page, coba isi dari httpx (kalau ada)
+  useEffect(() => {
+    const fromHttpx = localStorage.getItem(
+      "bugscanner_domains_from_httpx"
+    );
+    if (fromHttpx) {
+      setDomainsText(fromHttpx);
+    } else {
+      // fallback default example
+      setDomainsText("xray.diditserver.my.id");
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -80,11 +94,14 @@ export function BugscannerPage() {
       </div>
 
       <div className="page-grid">
+        {/* INPUT */}
         <section className="card">
           <h2 className="card-title">Input</h2>
           <p className="card-subtitle">
-            Masukkan satu atau lebih <strong>domain yang akan di-scan</strong>,
-            satu per baris. Contoh: domain Xray kamu di belakang Cloudflare.
+            Masukkan satu atau lebih{" "}
+            <strong>domain yang akan di-scan</strong>, satu per baris.
+            Domain-domain ini akan ditulis ke <code>host.txt</code> dan
+            di-scan oleh bugscanner.
           </p>
           <form onSubmit={handleSubmit} className="form">
             <label>
@@ -100,17 +117,58 @@ export function BugscannerPage() {
               {loading ? "Running..." : "Run Bugscanner"}
             </button>
             {error && <div className="error">Error: {error}</div>}
+            {loading && (
+              <p className="status-text">
+                Sedang menjalankan Bugscanner...
+              </p>
+            )}
+            <p className="status-text">
+              Tip: daftar domain di sini bisa otomatis terisi dari httpx jika
+              kamu klik <strong>Kirim ke Bugscanner</strong> di halaman httpx.
+            </p>
           </form>
         </section>
 
+        {/* HASIL */}
         <section className="card">
           <h2 className="card-title">Hasil</h2>
           <p className="card-subtitle">
-            {data
+            {loading
+              ? "Sedang menjalankan Bugscanner..."
+              : data
               ? `${data.results_count} bughost match (host file: ${data.host_file})`
               : "Belum ada hasil – jalankan Bugscanner terlebih dahulu."}
           </p>
-          {data && <pre className="output">{data.results.join("\n")}</pre>}
+          {data && (
+            <>
+              <div className="output-header">
+                <span>Results ({data.results_count})</span>
+                <div className="output-actions">
+                  <CopyButton
+                    text={data.results.join("\n")}
+                    label="Copy hasil"
+                  />
+                </div>
+              </div>
+              <pre className="output">
+                {data.results.map((line) => {
+                  const lower = line.toLowerCase();
+                  const isSuccess = lower.includes("success");
+                  return (
+                    <span
+                      key={line}
+                      style={{
+                        color: isSuccess ? "#22c55e" : "#f97373",
+                      }}
+                    >
+                      {line}
+                      {"\n"}
+                    </span>
+                  );
+                })}
+              </pre>
+            </>
+          )}
         </section>
       </div>
     </div>

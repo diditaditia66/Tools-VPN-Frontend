@@ -10,16 +10,33 @@ function App() {
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand">
-          Tools VPN
+          <span className="brand-main">Cartenz VPN</span>
+          <span className="brand-sub">Recon & Bughost Panel</span>
         </Link>
+
         <nav className="nav">
-          <NavLink to="/subfinder" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
+          <NavLink
+            to="/subfinder"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+          >
             Subfinder
           </NavLink>
-          <NavLink to="/httpx" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
+          <NavLink
+            to="/httpx"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+          >
             httpx
           </NavLink>
-          <NavLink to="/bugscanner" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
+          <NavLink
+            to="/bugscanner"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+          >
             Bugscanner
           </NavLink>
         </nav>
